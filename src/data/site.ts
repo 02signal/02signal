@@ -92,6 +92,8 @@ export type LandingCopy = {
     consent: string;
     fundingConsent: string;
     submit: string;
+    fallback: string;
+    draftLabel: string;
     note: string;
     sizes: string[];
     needs: string[];
@@ -307,8 +309,10 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Kirjeldage 1-2 lausega, milline töö praegu aega võtab *",
       consent: "Nõustun, et 02Signal kasutab neid andmeid minuga ühenduse võtmiseks.",
       fundingConsent: "Soovin saada e-mailiga infot avanevate toetuste ja rahastusvõimaluste kohta.",
-      submit: "Saada päring",
-      note: "Vorm avab e-kirja teie meiliprogrammis. Vastame ühe tööpäeva jooksul.",
+      submit: "Ava e-kirja mustand",
+      fallback: "Kirjutage meile aadressil",
+      draftLabel: "E-kirja tekst",
+      note: "Kontrollige kirja ja vajutage oma meiliprogrammis „Saada“. Kui kiri ei avane, kopeerige tekst ja saatke see aadressile info@02signal.ai. Vastame ühe tööpäeva jooksul.",
       sizes: ["1-5 inimest", "6-15 inimest", "16-50 inimest", "50+ inimest", "Ei tea"],
       needs: ["Tasuta kiirkontroll", "AI alguse nõu", "AI stardiplaan", "AI abivahendi ehitus", "Tahan lihtsalt nõu küsida"],
       candidateOptions: ["1", "2-3", "4-7", "Rohkem", "Ei tea"],
@@ -470,8 +474,10 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Describe in 1-2 sentences what work takes time now *",
       consent: "I agree that 02Signal may use this data to contact me.",
       fundingConsent: "I would like to receive email updates about grants and funding opportunities.",
-      submit: "Send request",
-      note: "The form opens an email in your mail app. We reply within one business day.",
+      submit: "Open email draft",
+      fallback: "You can email us at",
+      draftLabel: "Email text",
+      note: "Review the draft and press Send in your email app. If it does not open, copy the text and email it to info@02signal.ai. We reply within one business day.",
       sizes: ["1-5 people", "6-15 people", "16-50 people", "50+ people", "Not sure"],
       needs: ["Free quick check", "AI start advice", "AI start plan", "Small AI assistant build", "Just want to ask"],
       candidateOptions: ["1", "2-3", "4-7", "More", "Not sure"],
@@ -633,8 +639,10 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Опишите 1-2 предложениями, какая работа сейчас забирает время *",
       consent: "Согласен, что 02Signal использует эти данные, чтобы связаться со мной.",
       fundingConsent: "Хочу получать по e-mail информацию о грантах и возможностях финансирования.",
-      submit: "Отправить заявку",
-      note: "Форма откроет письмо в вашей почтовой программе. Ответим в течение одного рабочего дня.",
+      submit: "Открыть черновик письма",
+      fallback: "Напишите нам по адресу",
+      draftLabel: "Текст письма",
+      note: "Проверьте письмо и нажмите «Отправить» в почтовой программе. Если она не открылась, скопируйте текст и отправьте его на info@02signal.ai. Ответим в течение одного рабочего дня.",
       sizes: ["1-5 человек", "6-15 человек", "16-50 человек", "50+ человек", "Не знаю"],
       needs: ["Бесплатная проверка", "AI-консультация для старта", "AI-стартовый план", "Небольшой AI-помощник", "Хочу просто спросить"],
       candidateOptions: ["1", "2-3", "4-7", "Больше", "Не знаю"],

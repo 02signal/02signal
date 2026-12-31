@@ -8,7 +8,10 @@ type Props = {
 const { form } = Astro.props;
 ---
 
+<p class="form-note" data-direct-contact>{form.fallback} <a href="mailto:info@02signal.ai">info@02signal.ai</a></p>
 <form
+  hidden
+  method="post"
   class="lead-form"
   data-lead-form
   data-mail-subject={form.mailSubject}
@@ -71,10 +74,14 @@ const { form } = Astro.props;
   </label>
   <button class="btn btn-primary" type="submit">{form.submit}</button>
   <p class="form-note">{form.note}</p>
+  <label class="form-note" hidden data-copy-draft>
+    {form.draftLabel}
+    <textarea readonly></textarea>
+  </label>
 </form>
 
 <script>
-  document.querySelectorAll("[data-lead-form]").forEach((form) => {
+  document.querySelectorAll<HTMLFormElement>("[data-lead-form]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const currentForm = event.currentTarget;
@@ -98,12 +105,29 @@ const { form } = Astro.props;
       const analytics = window as Window & {
         track02SignalEvent?: (eventName: string, params?: Record<string, string>) => void;
       };
-      analytics.track02SignalEvent?.("lead_email_click", {
-        event_source: "lead_form",
-        selected_need: String(data.get("need") || ""),
-        candidate_count: String(data.get("candidates") || "")
-      });
+      const copy = currentForm.querySelector<HTMLElement>("[data-copy-draft]");
+      const text = copy?.querySelector("textarea");
+      if (copy && text) {
+        text.value = lines.join("\n");
+        copy.hidden = false;
+      }
+      try {
+        analytics.track02SignalEvent?.("lead_email_click", {
+          event_source: "lead_form",
+          selected_need: String(data.get("need") || ""),
+          candidate_count: String(data.get("candidates") || "")
+        });
+      } catch {
+        // Blocked analytics must not prevent composing an email.
+      }
       window.location.href = `mailto:info@02signal.ai?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     });
+    form.addEventListener("input", () => {
+      const copy = form.querySelector<HTMLElement>("[data-copy-draft]");
+      if (copy) copy.hidden = true;
+    });
+    form.hidden = false;
+    const direct = form.parentElement?.querySelector<HTMLElement>("[data-direct-contact]");
+    if (direct) direct.hidden = true;
   });
 </script>

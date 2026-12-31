@@ -51,7 +51,8 @@ Tracked GA4 events:
 | `service_page_view` | Visitor viewed a service or guide page. Includes `service_name`, `service_title`, `page_type`. | No |
 | `kiirkontroll_start` | Visitor submitted contact consent and started the diagnostic questions. | No |
 | `kiirkontroll_completed` | Visitor reached the diagnostic result. Includes score bucket and result level. | No |
-| `lead_email_click` | Visitor clicked or submitted an email lead action. Includes source and selected non-PII options when available. | No |
+| `lead_email_click` | Visitor requested an email draft or clicked an email link. Delivery is unknown. Includes source and selected non-PII options when available. | No |
+| `kiirkontroll_intake` | Diagnostic receipt after completion. `stored` requires a positive storage receipt, `manual` means email only, and `unconfirmed` means no receipt. | No |
 | `phone_click` | Visitor clicked the public 02Signal phone number. | No |
 
 ## Content Model
@@ -62,9 +63,9 @@ The first page is a practical AI start-plan and small-assistant landing page. Sh
 
 The Estonian AI quick-check page is available at `/et/kiirkontroll/`.
 
-The page first collects contact details and consent. When the visitor clicks `Alusta`, the page can send a `started` event to a webhook. When the visitor completes the diagnostic, it sends a `completed` event with the score and answers. This lets us keep both unfinished leads and completed reports.
+The page first collects contact details and consent. When the visitor clicks `Alusta`, the page can send a `started` event to a webhook. When the visitor completes the diagnostic, it sends a `completed` event with the score and answers. The start and result use one ID per check. Reloading starts an independent check. Only a successful HTTP response with JSON `ok: true` and `stored: true` confirms storage. Notification and a business response are separate steps. When storage is unconfirmed or no webhook is set, the visitor can copy or email the summary manually.
 
-By default it still works without a backend: after the visitor completes the form, the page calculates the report in the browser and opens an email fallback to `info@02signal.ai` with the score summary.
+By default it still works without a backend: after the visitor completes the form, the page calculates the report in the browser and offers an email draft to `info@02signal.ai` with the score summary.
 
 The current recommended production intake is Supabase Edge Function + Supabase tables + Resend notification. See the runbook:
 
@@ -82,7 +83,7 @@ Payload event types:
 
 - `started`: contact details, consent, generated `leadId`, timestamp, language, page path.
 - `completed`: contact details, consent, same `leadId`, total score, level, dimension scores, raw answers.
-- `completed_resend`: same as `completed`, sent when the visitor clicks the send button again.
+- `completed_resend`: accepted for older clients. The current UI submits automatically once and offers a manual draft if delivery is unconfirmed.
 
 Production workflow:
 
