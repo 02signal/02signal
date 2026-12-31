@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://02signal.ai",
-  integrations: [sitemap()],
+  // / renders the exact /et/ page with canonical /et/.
+  integrations: [sitemap({ filter: page => new URL(page).pathname !== "/" })],
   output: "static"
 });
