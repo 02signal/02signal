@@ -4,9 +4,10 @@ import { alternateLinks, type Lang, type LandingCopy } from "@data/site";
 type Props = {
   lang: Lang;
   nav: LandingCopy["nav"];
+  paths?: Record<Lang, string>;
 };
 
-const { lang, nav } = Astro.props;
+const { lang, nav, paths } = Astro.props;
 const links = alternateLinks(lang);
 ---
 
@@ -22,7 +23,7 @@ const links = alternateLinks(lang);
     <div class="lang-switch" aria-label="Language">
       {
         links.map((item) => (
-          <a href={item.href} class:list={{ active: item.current }} aria-current={item.current ? "page" : undefined}>
+          <a href={paths?.[item.lang] ?? item.href} class:list={{ active: item.current }} aria-current={item.current ? "page" : undefined}>
             {item.label}
           </a>
         ))

@@ -48,7 +48,7 @@ Me ei soovita alustada suure AI strateegia või riskantse automaatse otsusega. E
 
 ### AI stardiplaan
 
-- URL: https://02signal.ai/et/kiirkontroll/#price
+- URL: https://02signal.ai/et/protsessiaudit/
 - Hind: 1 900-3 900 EUR + KM
 - Sobib: ettevõttele, kus on mitu võimalikku AI kasutuskohta ja vaja on valida esimene
 - Tulemus: lihtne nimekiri korduvatest töödest, üks soovitatud esimene AI kasutuskoht, nimekiri töödest, mida praegu mitte puutuda, ning lihtne järgmiste sammude plaan

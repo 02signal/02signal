@@ -3,9 +3,10 @@ import type { LandingCopy } from "@data/site";
 
 type Props = {
   form: LandingCopy["form"];
+  privacyLabel?: string;
 };
 
-const { form } = Astro.props;
+const { form, privacyLabel = "Privaatsus" } = Astro.props;
 ---
 
 <form
@@ -63,7 +64,7 @@ const { form } = Astro.props;
   </div>
   <label class="checkbox">
     <input type="checkbox" name="contactConsent" required />
-    <span>{form.consent} <a href="/et/privaatsus/">Privaatsus</a></span>
+    <span>{form.consent} <a href="/et/privaatsus/">{privacyLabel}</a></span>
   </label>
   <label class="checkbox">
     <input type="checkbox" name="fundingUpdates" />

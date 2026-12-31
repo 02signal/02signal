@@ -1,5 +1,6 @@
 ---
 import { copy, languages, type Lang } from "@data/site";
+import { auditPaths as audit } from "@data/processAudit";
 import { SHARE_CARDS } from "@data/shareCards.mjs";
 
 type Props = { path: string; lang: Lang };
@@ -7,7 +8,6 @@ type Props = { path: string; lang: Lang };
 const { path, lang } = Astro.props;
 const url = new URL(path, Astro.site).href;
 const locale = { et: "et_EE", en: "en_GB", ru: "ru_EE" };
-const audit = { et: "/et/protsessiaudit/", en: "/en/process-audit/", ru: "/ru/audit-processov/" };
 // Only the home and process audit pages have translations.
 const translated = path === copy[lang].meta.path || path === audit[lang];
 const alternates = translated
