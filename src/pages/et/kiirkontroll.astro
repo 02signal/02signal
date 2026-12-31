@@ -222,7 +222,7 @@ const schema = [
           <div class="radar-wrap" data-radar-chart></div>
           <div class="gap-map" data-gap-map></div>
           <p class="form-note">
-            Soovi korral kopeerige kokkuvõte ja salvestage see enda faili või saatke kolleegile.
+            Kopeeritud kokkuvõttes on tulemused ilma teie nime ja kontaktandmeteta. Saate seda kolleegiga jagada.
           </p>
           <div class="result-callout">
             <strong>Soovite kohe üle rääkida?</strong>
@@ -239,7 +239,8 @@ const schema = [
           <p class="form-note" data-copy-note role="status"></p>
           <div class="mail-fallback" data-mail-fallback hidden>
             <a class="btn btn-light" data-mail-link href="#">Ava e-kirja mustand</a>
-            <p>Saatke kiri oma meiliprogrammis. Kui kiri ei avane, kopeerige siit tekst ja saatke see aadressile info@02signal.ai.</p>
+            <p>Mustand sisaldab ka teie kontaktandmeid. Vaadake need üle ja saatke kiri oma meiliprogrammis. Kui kiri ei avane, kopeerige tekst ja saatke see aadressile info@02signal.ai.</p>
+            <textarea aria-label="Kiri 02Signalile koos kontaktandmetega" data-mail-text readonly></textarea>
           </div>
           <textarea aria-label="Kokkuvõte" data-report-text readonly hidden></textarea>
         </aside>
@@ -370,21 +371,25 @@ const schema = [
           .map((item) => `${item.title}: ${item.score}/100 - ${getDimensionLabel(item.score)}`)
           .join("\n");
         return [
-          `Ettevõte: ${payload.company}`,
-          `Nimi: ${payload.person}`,
-          `Email: ${payload.email}`,
-          `Telefon: ${payload.phone || "-"}`,
-          "",
           `Tulemus: ${payload.totalScore}/100`,
           `${payload.level.title}`,
           payload.level.text,
           "",
           "Valdkonnad:",
-          rows,
-          "",
-          "Soovin arutada järgmist sammu 02Signaliga."
+          rows
         ].join("\n");
       };
+
+      const makeMailText = (payload) => [
+          `Ettevõte: ${payload.company}`,
+          `Nimi: ${payload.person}`,
+          `Email: ${payload.email}`,
+          `Telefon: ${payload.phone || "-"}`,
+          "",
+          makeReportText(payload),
+          "",
+          "Soovin arutada järgmist sammu 02Signaliga."
+      ].join("\n");
 
       const ensureLeadId = () => {
         if (leadId) return leadId;
@@ -431,11 +436,10 @@ const schema = [
       };
 
       const showMailFallback = (payload, note) => {
-        const text = makeReportText(payload);
+        const text = makeMailText(payload);
         const href = `mailto:info@02signal.ai?subject=${encodeURIComponent("02Signal AI kiirkontrolli tulemus")}&body=${encodeURIComponent(text)}`;
         mailLink.href = href;
-        reportText.value = text;
-        reportText.hidden = false;
+        mailFallback.querySelector("[data-mail-text]").value = text;
         mailFallback.hidden = false;
         resultNote.textContent = note;
       };
@@ -578,7 +582,7 @@ const schema = [
             outcome: result.ok ? "stored" : result.skipped ? "manual" : "unconfirmed"
           });
           if (result.ok) {
-            resultNote.textContent = "Saime tulemuse kätte. Võtame ühendust ühe tööpäeva jooksul.";
+            resultNote.textContent = "Tulemus on salvestatud. Kui soovite seda koos arutada, helistage meile.";
           } else {
             showMailFallback(latestPayload, result.skipped
               ? "Tulemus on siin lehel. Kui soovite meiega nõu pidada, saatke see e-kirjaga."
@@ -604,8 +608,10 @@ const schema = [
         const payload = buildContactPayload("started");
         if (!payload) return;
         startButton.disabled = true;
+        contactStep.inert = true;
         startNote.textContent = "Avame küsimustiku…";
         const result = await postDiagnosticEvent(payload);
+        contactStep.inert = false;
         if (!result.ok && !result.skipped) {
           startNote.textContent = "Kontaktandmete salvestamise kohta kinnitust ei tulnud. Võite küsimustele vastamist jätkata.";
           quizPanel.prepend(startNote);

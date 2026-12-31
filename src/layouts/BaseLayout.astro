@@ -95,7 +95,8 @@ const analyticsConsentScript = gaMeasurementId
   if (!storedConsent) banner.hidden = false;
 
   banner.querySelector("[data-analytics-accept]")?.addEventListener("click", () => {
-    localStorage.setItem("analyticsConsent", "granted");
+    try { localStorage.setItem("analyticsConsent", "granted"); }
+    catch { banner.hidden = true; return; }
     window.gtag("consent", "update", { analytics_storage: "granted" });
     window.gtag("config", ${JSON.stringify(gaMeasurementId)}, { anonymize_ip: true });
     window.track02SignalPageEvent?.();
@@ -103,7 +104,7 @@ const analyticsConsentScript = gaMeasurementId
   });
 
   banner.querySelector("[data-analytics-decline]")?.addEventListener("click", () => {
-    localStorage.setItem("analyticsConsent", "denied");
+    try { localStorage.setItem("analyticsConsent", "denied"); } catch { /* Denied by default. */ }
     window.gtag("consent", "update", { analytics_storage: "denied" });
     banner.hidden = true;
   });

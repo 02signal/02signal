@@ -48,3 +48,19 @@ for (const [label, status, json, expected] of [
     assert.equal(result.ok, expected);
   });
 }
+
+test('shared summary omits contact details and email-only requests', () => {
+  const formatters = source.match(/const makeReportText = [\s\S]*?(?=const ensureLeadId)/);
+  assert.ok(formatters);
+  const {makeReportText,makeMailText} = runInNewContext(formatters[0]+';({makeReportText,makeMailText})');
+  const example = {
+    totalScore: 60, level: {title:'Example',text:'Example result'}, dimensionScores: [],
+    person:'MOCK_NAME', email:'MOCK@example.invalid', phone:'MOCK_NUMBER', company:'MOCK_ORG'
+  };
+  const shared = makeReportText(example);
+  assert.match(shared, /60\/100/);
+  assert.doesNotMatch(shared, /MOCK|Soovin arutada/);
+  const draft = makeMailText(example);
+  assert.ok(draft.includes(shared));
+  assert.ok(draft.includes(example.email));
+});

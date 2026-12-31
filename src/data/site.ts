@@ -91,6 +91,7 @@ export type LandingCopy = {
     message: string;
     consent: string;
     fundingConsent: string;
+    fundingAnswers: [string, string];
     submit: string;
     fallback: string;
     draftLabel: string;
@@ -309,6 +310,7 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Kirjeldage 1-2 lausega, milline töö praegu aega võtab *",
       consent: "Nõustun, et 02Signal kasutab neid andmeid minuga ühenduse võtmiseks.",
       fundingConsent: "Soovin saada e-mailiga infot avanevate toetuste ja rahastusvõimaluste kohta.",
+      fundingAnswers: ["jah", "ei"],
       submit: "Ava e-kirja mustand",
       fallback: "Kirjutage meile aadressil",
       draftLabel: "E-kirja tekst",
@@ -474,6 +476,7 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Describe in 1-2 sentences what work takes time now *",
       consent: "I agree that 02Signal may use this data to contact me.",
       fundingConsent: "I would like to receive email updates about grants and funding opportunities.",
+      fundingAnswers: ["yes", "no"],
       submit: "Open email draft",
       fallback: "You can email us at",
       draftLabel: "Email text",
@@ -639,6 +642,7 @@ export const copy: Record<Lang, LandingCopy> = {
       message: "Опишите 1-2 предложениями, какая работа сейчас забирает время *",
       consent: "Согласен, что 02Signal использует эти данные, чтобы связаться со мной.",
       fundingConsent: "Хочу получать по e-mail информацию о грантах и возможностях финансирования.",
+      fundingAnswers: ["да", "нет"],
       submit: "Открыть черновик письма",
       fallback: "Напишите нам по адресу",
       draftLabel: "Текст письма",

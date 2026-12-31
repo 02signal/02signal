@@ -23,6 +23,9 @@ const { form } = Astro.props;
   data-label-need={form.need}
   data-label-candidates={form.candidates}
   data-label-message={form.message}
+  data-funding-label={form.fundingConsent}
+  data-funding-yes={form.fundingAnswers[0]}
+  data-funding-no={form.fundingAnswers[1]}
 >
   <div class="form-grid">
     <div class="field">
@@ -96,7 +99,7 @@ const { form } = Astro.props;
         `${labels.labelEmail}: ${data.get("email")}`,
         `${labels.labelNeed}: ${data.get("need")}`,
         `${labels.labelCandidates}: ${data.get("candidates")}`,
-        `Soovin toetuste ja rahastusvõimaluste teateid: ${data.get("fundingUpdates") === "on" ? "jah" : "ei"}`,
+        `${labels.fundingLabel} ${data.get("fundingUpdates") === "on" ? labels.fundingYes : labels.fundingNo}`,
         "",
         `${labels.labelMessage}:`,
         `${data.get("message")}`
