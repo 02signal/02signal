@@ -82,7 +82,7 @@ export const auditCopy = {
 export function processAudit(lang: Lang) {
   const page = copy[lang];
   const plan = page.formats.cards[2];
-  const range = plan.price.match(/^([\d ]+)-([\d ]+) € \+ (KM|VAT)$/);
+  const range = plan.price.match(/^([\d ]+)-([\d ]+) € \+ (KM|VAT|KM \(НДС\))$/);
   if (!range || !page.form.needs.includes(plan.title)) throw new Error(`Check the AI start plan for ${lang}`);
   const [minPrice, maxPrice] = range.slice(1, 3).map(n => Number(n.replaceAll(" ", "")));
   return {

@@ -121,7 +121,7 @@ export const copy: Record<Lang, LandingCopy> = {
       eyebrow: "AI automatiseerimine väikeettevõttele",
       title: "Leiame ja ehitame esimese AI abilise korduva töö jaoks.",
       lead:
-        "Kui pakkumised, kliendivastused, raportid või tellimused võtavad iga nädal aega, valime ühe väikese koha, kus AI aitab. Alustame tasuta kontrollist või 490 € nõustamisest.",
+        "Kui pakkumised, kliendivastused, raportid või tellimused võtavad iga nädal aega, valime ühe väikese koha, kus AI aitab. Alustame tasuta kontrollist või nõustamisest hinnaga 490 € + KM.",
       primary: "Tee 10 min tasuta kontroll",
       primaryHref: "/et/kiirkontroll/",
       secondary: "Helista +372 5818 0435",
@@ -129,7 +129,7 @@ export const copy: Record<Lang, LandingCopy> = {
       proof: [
         ["10 min", "näete, kas AI sobib"],
         ["490 € + KM", "selge otsus ja hinnavahemik"],
-        ["al 1 900 €", "stardiplaan või väike ehitus"]
+        ["alates 1 900 € + KM", "AI stardiplaan"]
       ]
     },
     what: {
@@ -181,7 +181,8 @@ export const copy: Record<Lang, LandingCopy> = {
             "järgmise sammu hinnavahemik ja riskid"
           ],
           price: "lihtsaim tasuline samm 490 € + KM",
-          cta: "Räägime üle"
+          cta: "Räägime üle",
+          href: "#contact-advice"
         },
         {
           label: "Kui kohti on mitu",
@@ -194,7 +195,8 @@ export const copy: Record<Lang, LandingCopy> = {
             "lihtne plaan: mida teha, mida vältida ja mis see võiks maksta"
           ],
           price: "1 900-3 900 € + KM",
-          cta: "Küsi stardiplaani"
+          cta: "Küsi stardiplaani",
+          href: "#contact-plan"
         },
         {
           label: "Kui esimene töö on selge",
@@ -326,7 +328,7 @@ export const copy: Record<Lang, LandingCopy> = {
       ["#what", "What we do"],
       ["#formats", "Prices"],
       ["/et/kiirkontroll/", "Quick check in Estonian"],
-      ["/et/elluviimine/", "Build"],
+      ["/et/elluviimine/", "Build (ET)"],
       ["#audit", "How it works"],
       ["#example", "Example"],
       ["#contact", "Contact"]
@@ -343,7 +345,7 @@ export const copy: Record<Lang, LandingCopy> = {
       proof: [
         ["10 min", "free quick check"],
         ["490 € + VAT", "smallest paid advice"],
-        ["from 1 900 €", "start plan or build"]
+        ["from 1 900 € + VAT", "AI start plan"]
       ]
     },
     what: {
@@ -378,7 +380,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when the owner wants a calm answer: can AI help here or not?",
           items: ["90-minute meeting", "2-3 time thieves reviewed", "one recommended first task or honest no", "next price range"],
           price: "490 € + VAT",
-          cta: "Talk it through"
+          cta: "Talk it through",
+          href: "#contact-advice"
         },
         {
           label: "Several possible places",
@@ -386,7 +389,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when there are several possible AI use cases and you want to choose one sensible start before building.",
           items: ["review of repeated tasks", "one recommended first AI use case", "what not to touch now", "simple plan and budget range"],
           price: "1 900-3 900 € + VAT",
-          cta: "Ask for start plan"
+          cta: "Ask for start plan",
+          href: "#contact-plan"
         },
         {
           label: "First task is clear",
@@ -394,7 +398,7 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when one repeated task is clear, a person can check the result, and the benefit can be measured.",
           items: ["small workflow or AI draft", "human check before use", "testing on real examples", "simple handover"],
           price: "from 3 900 € + VAT",
-          cta: "See build",
+          cta: "See build options in Estonian",
           href: "/et/elluviimine/"
         }
       ]
@@ -489,7 +493,7 @@ export const copy: Record<Lang, LandingCopy> = {
       ["#what", "Что делаем"],
       ["#formats", "Цены"],
       ["/et/kiirkontroll/", "Проверка на эстонском"],
-      ["/et/elluviimine/", "Внедрение"],
+      ["/et/elluviimine/", "Внедрение (ET)"],
       ["#audit", "Как идет"],
       ["#example", "Пример"],
       ["#contact", "Контакт"]
@@ -505,8 +509,8 @@ export const copy: Record<Lang, LandingCopy> = {
       secondaryHref: "#formats",
       proof: [
         ["10 минут", "бесплатная проверка"],
-        ["490 € + KM", "самый малый платный шаг"],
-        ["от 1 900 €", "стартовый план или внедрение"]
+        ["490 € + KM (НДС)", "самый малый платный шаг"],
+        ["от 1 900 € + KM (НДС)", "AI-стартовый план"]
       ]
     },
     what: {
@@ -524,7 +528,7 @@ export const copy: Record<Lang, LandingCopy> = {
       kicker: "Четыре понятных шага",
       title: "Бесплатная проверка, короткая консультация, стартовый план или AI-помощник.",
       lead:
-        "Выберите шаг по тому, насколько ситуация уже ясна. Если не знаете, с чего начать, начните с бесплатной проверки. Самый малый платный шаг — 490 € + KM.",
+        "Выберите шаг по тому, насколько ситуация уже ясна. Если не знаете, с чего начать, начните с бесплатной проверки. Самый малый платный шаг — 490 € + KM (НДС).",
       cards: [
         {
           label: "Легкий вход",
@@ -540,24 +544,26 @@ export const copy: Record<Lang, LandingCopy> = {
           title: "AI-консультация для старта",
           text: "Подходит, если владелец хочет спокойный ответ: AI здесь реально поможет или нет.",
           items: ["90-минутная встреча", "разбор 2-3 пожирателей времени", "одна первая работа или честное “пока не надо”", "диапазон цены следующего шага"],
-          price: "490 € + KM",
-          cta: "Обсудить"
+          price: "490 € + KM (НДС)",
+          cta: "Обсудить",
+          href: "#contact-advice"
         },
         {
           label: "Есть несколько вариантов",
           title: "AI-стартовый план",
           text: "Подходит, если есть несколько возможных AI-сценариев и нужно выбрать одно разумное начало до внедрения.",
           items: ["обзор повторяющихся работ", "один рекомендуемый первый AI-сценарий", "что пока не трогать", "простой план и диапазон бюджета"],
-          price: "1 900-3 900 € + KM",
-          cta: "Запросить план"
+          price: "1 900-3 900 € + KM (НДС)",
+          cta: "Запросить план",
+          href: "#contact-plan"
         },
         {
           label: "Первая работа уже ясна",
           title: "Небольшой AI-помощник",
           text: "Подходит, если есть одна повторяющаяся работа, человек может проверить результат и пользу можно измерить.",
           items: ["маленький workflow или AI-черновик", "контроль человека перед использованием", "тест на реальных примерах", "простая передача"],
-          price: "от 3 900 € + KM",
-          cta: "Посмотреть внедрение",
+          price: "от 3 900 € + KM (НДС)",
+          cta: "О внедрении на эстонском",
           href: "/et/elluviimine/"
         }
       ]

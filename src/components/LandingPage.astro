@@ -26,6 +26,10 @@ const page = copy[lang];
 const canonicalPath = path ?? page.meta.path;
 const review = canonicalPath === auditPaths[lang] ? processAudit(lang) : null;
 const meta = review ?? page.meta;
+const topics = review ? [] : page.formats.cards.filter(card => card.href?.startsWith("#contact-"));
+if (topics.some(card => !page.form.needs.includes(card.title))) {
+  throw new Error("Offer does not match the enquiry form");
+}
 const nav = review ? page.nav.filter(([href]) => href !== "/et/elluviimine/") : page.nav;
 const guidesLabel = review && lang !== "et" ? (lang === "en" ? "Guides in Estonian" : "Статьи на эстонском") : undefined;
 const site = Astro.site ?? "https://02signal.ai";
@@ -107,7 +111,7 @@ const decisionCards =
           title: "Võta 90-min AI alguse nõu",
           text: "Vaatame 2-3 ajaröövlit läbi ja ütleme, millest alustada või mida praegu mitte puutuda.",
           cta: "Räägime üle",
-          href: "#contact"
+          href: "#contact-advice"
         },
         {
           label: "Üks korduv töö on juba selge",
@@ -249,13 +253,14 @@ const phoneLabel =
     </>
     )}
     <section id="contact" class="navy-band">
+      {topics.map(card => <span class="offer-anchor" id={card.href?.slice(1)} data-offer={card.title} aria-hidden="true"></span>)}
       <div class="section-inner contact-grid">
         <div class="section-head">
-          <span class="section-kicker">{page.contact.kicker}</span>
+          <span class="section-kicker" data-topic>{page.contact.kicker}</span>
           <h2>{review?.contact ?? page.contact.title}</h2>
           <p>{review?.guidance ?? page.contact.lead}</p>
           <div class="inline-actions">
-            <a class="btn btn-primary" href={`mailto:info@02signal.ai?subject=${encodeURIComponent(review?.ask ?? page.form.mailSubject)}`}>
+            <a class="btn btn-primary" data-topic-email href={`mailto:info@02signal.ai?subject=${encodeURIComponent(review?.ask ?? page.form.mailSubject)}`}>
               {page.contact.emailCta}
             </a>
             <a class="btn btn-secondary" href="tel:+37258180435">{phoneLabel}</a>
@@ -269,3 +274,41 @@ const phoneLabel =
   </main>
   <Footer privacyLabel={review?.privacy} guidesLabel={guidesLabel} />
 </BaseLayout>
+
+<style>
+  .offer-anchor { display: block; scroll-margin-top: 6rem; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact [data-lead-form]");
+  const choice = form?.querySelector<HTMLSelectElement>('[name="need"]');
+  const label = document.querySelector<HTMLElement>("#contact [data-topic]");
+  const email = document.querySelector<HTMLAnchorElement>("#contact [data-topic-email]");
+  if (form && choice && label && email) {
+    const initial = choice.options[0].value;
+    const kicker = label.textContent;
+    const subject = form.dataset.mailSubject ?? "02Signal";
+    const originalEmail = email.href;
+    const topics = new Map(Array.from(document.querySelectorAll<HTMLElement>("#contact [data-offer]"),
+      node => ["#" + node.id, node.dataset.offer!]));
+    // An explicit choice belongs to the customer, even when they revisit another price link.
+    let edited = choice.value !== initial;
+    const sync = () => {
+      const offer = topics.get(location.hash);
+      if (!edited && offer && choice.value !== offer) {
+        choice.value = offer;
+        // A previous draft no longer describes the selected service.
+        form.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const selected = edited || topics.size > 0 && choice.value !== initial;
+      label.textContent = selected ? choice.value : kicker;
+      const title = selected ? subject + " · " + choice.value : subject;
+      form.dataset.mailSubject = title;
+      email.href = selected ? `mailto:info@02signal.ai?subject=${encodeURIComponent(title)}` : originalEmail;
+    };
+    choice.addEventListener("change", () => { edited = true; sync(); });
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("pageshow", sync);
+    sync();
+  }
+</script>
