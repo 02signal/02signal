@@ -2,6 +2,14 @@ export const languages = ["et", "en", "ru"] as const;
 
 export type Lang = (typeof languages)[number];
 
+// Keep the enquiry and its optional choices in the original tab.
+export const formPrivacyLink = {
+  href: "/et/privaatsus/",
+  hreflang: "et",
+  target: "_blank",
+  rel: "noopener noreferrer"
+};
+
 type Pair = [string, string];
 type ProcessStatus = "first" | "accelerate" | "pause";
 
@@ -90,7 +98,9 @@ export type LandingCopy = {
     candidates: string;
     message: string;
     consent: string;
+    privacyLabel: string;
     fundingConsent: string;
+    fundingMail: { label: string; yes: string; no: string };
     submit: string;
     note: string;
     sizes: string[];
@@ -308,7 +318,9 @@ export const copy: Record<Lang, LandingCopy> = {
       candidates: "Mitu korduvat tööd võiks AI-ga lihtsamaks teha? *",
       message: "Kirjeldage 1-2 lausega, milline töö praegu aega võtab *",
       consent: "Nõustun, et 02Signal kasutab neid andmeid minuga ühenduse võtmiseks.",
+      privacyLabel: "Privaatsus",
       fundingConsent: "Soovin saada e-mailiga infot avanevate toetuste ja rahastusvõimaluste kohta.",
+      fundingMail: { label: "Soovin toetuste ja rahastusvõimaluste teateid", yes: "jah", no: "ei" },
       submit: "Saada päring",
       note: "Vorm avab e-kirja teie meiliprogrammis. Vastame ühe tööpäeva jooksul.",
       sizes: ["1-5 inimest", "6-15 inimest", "16-50 inimest", "50+ inimest", "Ei tea"],
@@ -473,7 +485,9 @@ export const copy: Record<Lang, LandingCopy> = {
       candidates: "How many repeated tasks could AI make easier? *",
       message: "Describe in 1-2 sentences what work takes time now *",
       consent: "I agree that 02Signal may use this data to contact me.",
+      privacyLabel: "Privacy notice (in Estonian)",
       fundingConsent: "I would like to receive email updates about grants and funding opportunities.",
+      fundingMail: { label: "Email updates about grants and funding opportunities", yes: "yes", no: "no" },
       submit: "Send request",
       note: "The form opens an email in your mail app. We reply within one business day.",
       sizes: ["1-5 people", "6-15 people", "16-50 people", "50+ people", "Not sure"],
@@ -638,7 +652,9 @@ export const copy: Record<Lang, LandingCopy> = {
       candidates: "Сколько повторяющихся работ AI мог бы упростить? *",
       message: "Опишите 1-2 предложениями, какая работа сейчас забирает время *",
       consent: "Согласен, что 02Signal использует эти данные, чтобы связаться со мной.",
+      privacyLabel: "Политика конфиденциальности (на эстонском)",
       fundingConsent: "Хочу получать по e-mail информацию о грантах и возможностях финансирования.",
+      fundingMail: { label: "Хочу получать по электронной почте информацию о грантах и возможностях финансирования", yes: "да", no: "нет" },
       submit: "Отправить заявку",
       note: "Форма откроет письмо в вашей почтовой программе. Ответим в течение одного рабочего дня.",
       sizes: ["1-5 человек", "6-15 человек", "16-50 человек", "50+ человек", "Не знаю"],
