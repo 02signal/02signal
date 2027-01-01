@@ -181,7 +181,8 @@ export const copy: Record<Lang, LandingCopy> = {
             "järgmise sammu hinnavahemik ja riskid"
           ],
           price: "lihtsaim tasuline samm 490 € + KM",
-          cta: "Räägime üle"
+          cta: "Räägime üle",
+          href: "#contact-advice"
         },
         {
           label: "Kui kohti on mitu",
@@ -194,7 +195,8 @@ export const copy: Record<Lang, LandingCopy> = {
             "lihtne plaan: mida teha, mida vältida ja mis see võiks maksta"
           ],
           price: "1 900-3 900 € + KM",
-          cta: "Küsi stardiplaani"
+          cta: "Küsi stardiplaani",
+          href: "#contact-plan"
         },
         {
           label: "Kui esimene töö on selge",
@@ -378,7 +380,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when the owner wants a calm answer: can AI help here or not?",
           items: ["90-minute meeting", "2-3 time thieves reviewed", "one recommended first task or honest no", "next price range"],
           price: "490 € + VAT",
-          cta: "Talk it through"
+          cta: "Talk it through",
+          href: "#contact-advice"
         },
         {
           label: "Several possible places",
@@ -386,7 +389,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when there are several possible AI use cases and you want to choose one sensible start before building.",
           items: ["review of repeated tasks", "one recommended first AI use case", "what not to touch now", "simple plan and budget range"],
           price: "1 900-3 900 € + VAT",
-          cta: "Ask for start plan"
+          cta: "Ask for start plan",
+          href: "#contact-plan"
         },
         {
           label: "First task is clear",
@@ -541,7 +545,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Подходит, если владелец хочет спокойный ответ: AI здесь реально поможет или нет.",
           items: ["90-минутная встреча", "разбор 2-3 пожирателей времени", "одна первая работа или честное “пока не надо”", "диапазон цены следующего шага"],
           price: "490 € + KM",
-          cta: "Обсудить"
+          cta: "Обсудить",
+          href: "#contact-advice"
         },
         {
           label: "Есть несколько вариантов",
@@ -549,7 +554,8 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Подходит, если есть несколько возможных AI-сценариев и нужно выбрать одно разумное начало до внедрения.",
           items: ["обзор повторяющихся работ", "один рекомендуемый первый AI-сценарий", "что пока не трогать", "простой план и диапазон бюджета"],
           price: "1 900-3 900 € + KM",
-          cta: "Запросить план"
+          cta: "Запросить план",
+          href: "#contact-plan"
         },
         {
           label: "Первая работа уже ясна",
