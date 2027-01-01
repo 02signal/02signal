@@ -327,7 +327,7 @@ export const copy: Record<Lang, LandingCopy> = {
     nav: [
       ["#what", "What we do"],
       ["#formats", "Prices"],
-      ["/et/kiirkontroll/", "Quick check"],
+      ["/et/kiirkontroll/", "Quick check in Estonian"],
       ["/et/elluviimine/", "Build"],
       ["#audit", "How it works"],
       ["#example", "Example"],
@@ -338,7 +338,7 @@ export const copy: Record<Lang, LandingCopy> = {
       title: "Choose the task where AI can make real work easier.",
       lead:
         "You do not need to start with a large AI programme. We review repeated work, choose a small controlled first step, and only then build the tool.",
-      primary: "Start free quick check",
+      primary: "Free quick check in Estonian",
       primaryHref: "/et/kiirkontroll/",
       secondary: "See prices",
       secondaryHref: "#formats",
@@ -371,7 +371,7 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Use it when you want to understand whether it makes sense to start with AI now.",
           items: ["20 simple questions", "result on screen", "3-5 suggested next steps", "clear view of gaps"],
           price: "10 min · free",
-          cta: "Start quick check",
+          cta: "Start quick check in Estonian",
           href: "/et/kiirkontroll/"
         },
         {
@@ -492,7 +492,7 @@ export const copy: Record<Lang, LandingCopy> = {
     nav: [
       ["#what", "Что делаем"],
       ["#formats", "Цены"],
-      ["/et/kiirkontroll/", "Проверка"],
+      ["/et/kiirkontroll/", "Проверка на эстонском"],
       ["/et/elluviimine/", "Внедрение"],
       ["#audit", "Как идет"],
       ["#example", "Пример"],
@@ -500,10 +500,10 @@ export const copy: Record<Lang, LandingCopy> = {
     ],
     hero: {
       eyebrow: "Первый разумный шаг с AI",
-      title: "Помогаем выбрать работу, которую AI действительно может упростить.",
+      title: "Какую задачу поручить AI?",
       lead:
-        "Не нужно начинать с большого и дорогого AI-проекта. Мы смотрим повторяющиеся работы, выбираем маленький безопасный первый шаг и только потом строим инструмент.",
-      primary: "Пройти бесплатную проверку",
+        "Выберем одну рутинную задачу и проверим, где поможет AI, а где нужен человек.",
+      primary: "Бесплатная проверка на эстонском",
       primaryHref: "/et/kiirkontroll/",
       secondary: "Посмотреть цены",
       secondaryHref: "#formats",
@@ -536,7 +536,7 @@ export const copy: Record<Lang, LandingCopy> = {
           text: "Подходит, если нужно спокойно понять, есть ли смысл начинать с AI прямо сейчас.",
           items: ["20 простых вопросов", "результат на экране", "3-5 следующих шагов", "понятная карта пробелов"],
           price: "10 минут · бесплатно",
-          cta: "Пройти проверку",
+          cta: "Пройти проверку на эстонском",
           href: "/et/kiirkontroll/"
         },
         {
