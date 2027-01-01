@@ -59,8 +59,12 @@ gtag("consent", "default", {
   ad_personalization: "denied"
 });
 gtag("js", new Date());
+function hasConsent() {
+  try { return localStorage.getItem("analyticsConsent") === "granted"; }
+  catch { return false; }
+}
 window.track02SignalEvent = (eventName, params = {}) => {
-  if (!eventName || localStorage.getItem("analyticsConsent") !== "granted") return;
+  if (!eventName || !hasConsent()) return;
   gtag("event", eventName, {
     event_category: "02signal_funnel",
     page_path: window.location.pathname,
@@ -73,7 +77,7 @@ window.track02SignalPageEvent = () => {
   if (!pageEvent?.name) return;
   window.track02SignalEvent(pageEvent.name, pageEvent.params || {});
 };
-if (localStorage.getItem("analyticsConsent") === "granted") {
+if (hasConsent()) {
   gtag("consent", "update", { analytics_storage: "granted" });
   gtag("config", ${JSON.stringify(gaMeasurementId)}, { anonymize_ip: true });
   window.track02SignalPageEvent();
@@ -86,11 +90,13 @@ const analyticsConsentScript = gaMeasurementId
   const banner = document.querySelector("[data-analytics-consent]");
   if (!banner || !window.gtag) return;
 
-  const storedConsent = localStorage.getItem("analyticsConsent");
+  let storedConsent;
+  try { storedConsent = localStorage.getItem("analyticsConsent"); } catch { return; }
   if (!storedConsent) banner.hidden = false;
 
   banner.querySelector("[data-analytics-accept]")?.addEventListener("click", () => {
-    localStorage.setItem("analyticsConsent", "granted");
+    try { localStorage.setItem("analyticsConsent", "granted"); }
+    catch { banner.hidden = true; return; }
     window.gtag("consent", "update", { analytics_storage: "granted" });
     window.gtag("config", ${JSON.stringify(gaMeasurementId)}, { anonymize_ip: true });
     window.track02SignalPageEvent?.();
@@ -98,7 +104,7 @@ const analyticsConsentScript = gaMeasurementId
   });
 
   banner.querySelector("[data-analytics-decline]")?.addEventListener("click", () => {
-    localStorage.setItem("analyticsConsent", "denied");
+    try { localStorage.setItem("analyticsConsent", "denied"); } catch { /* Denied by default. */ }
     window.gtag("consent", "update", { analytics_storage: "denied" });
     banner.hidden = true;
   });

@@ -130,13 +130,13 @@ const schema = [
             <p>Valige iga väite juures sobiv vastus. Kui kõhklete, valige “osaliselt”.</p>
           </div>
 
-          <form class="diagnostic-form" data-diagnostic-form>
+          <p data-direct-contact>Kui küsimustik ei avane, kirjutage <a href="mailto:info@02signal.ai">info@02signal.ai</a>. Kirjeldage lühidalt üht tööd, mis võtab teie ettevõttes palju aega.</p>
+          <form class="diagnostic-form" data-diagnostic-form hidden method="post">
             <input class="hidden-field" type="text" name="website" tabindex="-1" autocomplete="off" />
             <div class="diagnostic-start" data-contact-step>
               <h3>Jätke kontakt ja alustage küsimustikku.</h3>
               <p>
-                Nii saame teie pooleli jäänud vastuse üles leida ja hiljem tulemust koos teiega läbi vaadata.
-                Küsimused tulevad pärast seda ükshaaval.
+                Vastake ükshaaval 20 küsimusele. Lõpus näete, millise tööga võiks teie ettevõte alustada.
               </p>
               <div class="form-grid diagnostic-contact">
                 <div class="field">
@@ -148,7 +148,7 @@ const schema = [
                   <input id="person" name="person" required autocomplete="name" />
                 </div>
                 <div class="field">
-                  <label for="email">Email *</label>
+                  <label for="email">E-post *</label>
                   <input id="email" name="email" type="email" required autocomplete="email" />
                 </div>
                 <div class="field">
@@ -166,7 +166,7 @@ const schema = [
               </label>
 
               <button class="btn btn-primary" type="button" data-start-diagnostic>Alusta</button>
-              <p class="form-note" data-start-note>Teie kontakt salvestatakse enne küsimuste algust, kui andmebaasi ühendus on seadistatud.</p>
+              <p class="form-note" data-start-note>{webhookUrl.trim() ? "Alustades saadate meile oma kontaktandmed. Kui valite lõpus „Näita tulemust“, saadate meile ka vastused ja tulemuse." : "Näete tulemust siin lehel. Soovi korral saate selle meile ise e-kirjaga saata."}</p>
             </div>
 
             <div class="diagnostic-quiz" data-quiz-panel hidden>
@@ -222,7 +222,7 @@ const schema = [
           <div class="radar-wrap" data-radar-chart></div>
           <div class="gap-map" data-gap-map></div>
           <p class="form-note">
-            Soovi korral kopeerige kokkuvõte ja salvestage see enda faili või saatke kolleegile.
+            Kopeeritud kokkuvõttes on tulemused ilma teie nime ja kontaktandmeteta. Saate seda kolleegiga jagada.
           </p>
           <div class="result-callout">
             <strong>Soovite kohe üle rääkida?</strong>
@@ -233,15 +233,16 @@ const schema = [
           </div>
           <div class="result-actions">
             <a class="btn btn-primary" href="tel:+37258180435">Helista +372 5818 0435</a>
-            <button class="btn btn-primary" type="button" data-send-result>Saada tulemus 02Signalile</button>
             <button class="btn btn-light" type="button" data-copy-result>Kopeeri kokkuvõte</button>
           </div>
-          <p class="form-note" data-result-note>Tulemus saadetakse 02Signalile automaatselt.</p>
+          <p class="form-note" data-result-note role="status"></p>
+          <p class="form-note" data-copy-note role="status"></p>
           <div class="mail-fallback" data-mail-fallback hidden>
-            <a class="btn btn-light" data-mail-link href="#">Ava e-kiri uuesti</a>
-            <p>Kui e-mail ei avanenud, kopeerige allolev tekst ja saatke see aadressile info@02signal.ai.</p>
-            <textarea data-report-text readonly></textarea>
+            <a class="btn btn-light" data-mail-link href="#">Ava e-kirja mustand</a>
+            <p>Mustand sisaldab ka teie kontaktandmeid. Vaadake need üle ja saatke kiri oma meiliprogrammis. Kui kiri ei avane, kopeerige tekst ja saatke see aadressile info@02signal.ai.</p>
+            <textarea aria-label="Kiri 02Signalile koos kontaktandmetega" data-mail-text readonly></textarea>
           </div>
+          <textarea aria-label="Kokkuvõte" data-report-text readonly hidden></textarea>
         </aside>
       </div>
     </section>
@@ -340,7 +341,13 @@ const schema = [
       const reportText = resultPanel.querySelector("[data-report-text]");
       let latestPayload = null;
       let currentQuestion = 0;
-      let leadId = sessionStorage.getItem("diagnosticLeadId") || "";
+      // A new run must never overwrite a previous participant in the same tab.
+      let leadId = "";
+      const track = (name, params) => {
+        try { window.track02SignalEvent?.(name, params); } catch { /* Optional. */ }
+      };
+      const resultNote = resultPanel.querySelector("[data-result-note]");
+      const copyNote = resultPanel.querySelector("[data-copy-note]");
 
       const getLevel = (score) => {
         return [...data.levels].reverse().find((level) => score >= level.min) || data.levels[0];
@@ -364,26 +371,29 @@ const schema = [
           .map((item) => `${item.title}: ${item.score}/100 - ${getDimensionLabel(item.score)}`)
           .join("\n");
         return [
-          `Ettevõte: ${payload.company}`,
-          `Nimi: ${payload.person}`,
-          `Email: ${payload.email}`,
-          `Telefon: ${payload.phone || "-"}`,
-          "",
           `Tulemus: ${payload.totalScore}/100`,
           `${payload.level.title}`,
           payload.level.text,
           "",
           "Valdkonnad:",
-          rows,
-          "",
-          "Soovin arutada järgmist sammu 02Signaliga."
+          rows
         ].join("\n");
       };
+
+      const makeMailText = (payload) => [
+          `Ettevõte: ${payload.company}`,
+          `Nimi: ${payload.person}`,
+          `Email: ${payload.email}`,
+          `Telefon: ${payload.phone || "-"}`,
+          "",
+          makeReportText(payload),
+          "",
+          "Soovin arutada järgmist sammu 02Signaliga."
+      ].join("\n");
 
       const ensureLeadId = () => {
         if (leadId) return leadId;
         leadId = crypto.randomUUID ? crypto.randomUUID() : `lead-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-        sessionStorage.setItem("diagnosticLeadId", leadId);
         return leadId;
       };
 
@@ -407,26 +417,31 @@ const schema = [
       const postDiagnosticEvent = async (payload) => {
         const webhookUrl = app.dataset.webhookUrl?.trim();
         if (!webhookUrl) return { skipped: true };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
         try {
           const response = await fetch(webhookUrl, {
             method: "POST",
+            signal: controller.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          return { ok: response.ok, status: response.status };
+          const receipt = response.ok ? await response.json() : null;
+          return { ok: receipt?.ok === true && receipt?.stored === true };
         } catch {
           return { ok: false };
+        } finally {
+          clearTimeout(timer);
         }
       };
 
-      const showMailFallback = (payload, note = "E-mail peaks avanema. Kui ei avanenud, kasutage allolevat varuvarianti.") => {
-        const text = makeReportText(payload);
+      const showMailFallback = (payload, note) => {
+        const text = makeMailText(payload);
         const href = `mailto:info@02signal.ai?subject=${encodeURIComponent("02Signal AI kiirkontrolli tulemus")}&body=${encodeURIComponent(text)}`;
         mailLink.href = href;
-        reportText.value = text;
+        mailFallback.querySelector("[data-mail-text]").value = text;
         mailFallback.hidden = false;
-        resultPanel.querySelector("[data-result-note]").textContent = note;
-        return href;
+        resultNote.textContent = note;
       };
 
       const currentQuestionAnswered = () => {
@@ -545,8 +560,11 @@ const schema = [
           form.reportValidity();
           return;
         }
+        if (latestPayload) return;
         latestPayload = buildPayload();
         if (!latestPayload) return;
+        form.hidden = true;
+        resultNote.textContent = "Kontrollime, kas tulemus jõudis kohale.";
         resultPanel.hidden = false;
         resultPanel.querySelector("[data-total-score]").textContent = String(latestPayload.totalScore);
         resultPanel.querySelector("[data-result-title]").textContent = latestPayload.level.title;
@@ -554,16 +572,21 @@ const schema = [
         resultPanel.querySelector("[data-radar-chart]").innerHTML = renderRadar(latestPayload.dimensionScores);
         resultPanel.querySelector("[data-gap-map]").innerHTML = renderGapMap(latestPayload.dimensionScores);
         resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-        window.track02SignalEvent?.("kiirkontroll_completed", {
+        track("kiirkontroll_completed", {
           score_bucket: getScoreBucket(latestPayload.totalScore),
           result_level: latestPayload.level.title
         });
 
         postDiagnosticEvent(latestPayload).then((result) => {
+          track("kiirkontroll_intake", {
+            outcome: result.ok ? "stored" : result.skipped ? "manual" : "unconfirmed"
+          });
           if (result.ok) {
-            resultPanel.querySelector("[data-result-note]").textContent = "Tulemus on meile saadetud. Võtame ühendust ühe tööpäeva jooksul.";
-          } else if (!result.skipped) {
-            showMailFallback(latestPayload, "Automaatne saatmine ei õnnestunud. Palun saatke tulemus e-mailiga.");
+            resultNote.textContent = "Tulemus on salvestatud. Kui soovite seda koos arutada, helistage meile.";
+          } else {
+            showMailFallback(latestPayload, result.skipped
+              ? "Tulemus on siin lehel. Kui soovite meiega nõu pidada, saatke see e-kirjaga."
+              : "Me ei saanud tulemuse kättesaamise kinnitust. Soovi korral saatke kokkuvõte e-kirjaga.");
           }
         });
       });
@@ -585,20 +608,18 @@ const schema = [
         const payload = buildContactPayload("started");
         if (!payload) return;
         startButton.disabled = true;
-        startNote.textContent = "Alustame. Kontakt salvestatakse taustal.";
+        contactStep.inert = true;
+        startNote.textContent = "Avame küsimustiku…";
         const result = await postDiagnosticEvent(payload);
-        if (result.ok) {
-          startNote.textContent = "Kontakt salvestatud.";
-        } else if (result.skipped) {
-          startNote.textContent = "Küsimustik algas. Andmebaasi ühendus lisatakse eraldi seadistusega.";
-        } else {
-          startNote.textContent = "Küsimustik algas. Kui automaatne salvestus ei õnnestu, saate lõpus tulemuse e-mailiga saata.";
+        contactStep.inert = false;
+        if (!result.ok && !result.skipped) {
+          startNote.textContent = "Kontaktandmete salvestamise kohta kinnitust ei tulnud. Võite küsimustele vastamist jätkata.";
+          quizPanel.prepend(startNote);
         }
-
         contactStep.hidden = true;
         quizPanel.hidden = false;
         updateQuestionView();
-        window.track02SignalEvent?.("kiirkontroll_start", {
+        track("kiirkontroll_start", {
           event_source: "diagnostic_contact_step"
         });
       });
@@ -623,34 +644,28 @@ const schema = [
 
       questionCards.forEach((card) => {
         card.addEventListener("change", () => {
-          quizMessage.textContent = "Vastus salvestatud.";
+          quizMessage.textContent = "Vastus valitud.";
         });
       });
 
       resultPanel.querySelector("[data-copy-result]").addEventListener("click", async () => {
         if (!latestPayload) return;
-        await navigator.clipboard.writeText(makeReportText(latestPayload));
-        resultPanel.querySelector("[data-result-note]").textContent = "Kokkuvõte kopeeritud. Saate selle nüüd kleepida enda faili või e-kirja.";
-      });
-
-      resultPanel.querySelector("[data-send-result]").addEventListener("click", async () => {
-        if (!latestPayload) return;
-        const result = await postDiagnosticEvent({ ...latestPayload, eventType: "completed_resend" });
-        if (!result.skipped) {
-          resultPanel.querySelector("[data-result-note]").textContent = result.ok
-            ? "Tulemus saadetud. Võtame ühendust ühe tööpäeva jooksul."
-            : "Saatmine ei õnnestunud. Palun kasutage e-maili.";
-          if (!result.ok) showMailFallback(latestPayload, "Saatmine ei õnnestunud. Palun saatke tulemus e-mailiga.");
-          return;
+        const text = makeReportText(latestPayload);
+        try {
+          await navigator.clipboard.writeText(text);
+          copyNote.textContent = "Kokkuvõte on kopeeritud.";
+        } catch {
+          reportText.value = text;
+          reportText.hidden = false;
+          reportText.focus();
+          reportText.select();
+          copyNote.textContent = "Valitud teksti saate nüüd ise kopeerida.";
         }
-        const href = showMailFallback(latestPayload);
-        window.track02SignalEvent?.("lead_email_click", {
-          event_source: "diagnostic_result_fallback"
-        });
-        window.location.href = href;
       });
 
       updateQuestionView();
+      form.hidden = false;
+      app.querySelector("[data-direct-contact]").hidden = true;
     })();
   </script>
 </BaseLayout>

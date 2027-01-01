@@ -1073,6 +1073,10 @@ textarea {
   align-items: start;
 }
 
+.diagnostic-layout:has(.result-panel:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .diagnostic-form {
   background: var(--white);
   border: 1px solid var(--line);
@@ -1382,7 +1386,7 @@ textarea {
   font-size: 0.92rem;
 }
 
-.mail-fallback textarea {
+.result-panel [data-report-text] {
   min-height: 180px;
   font-size: 0.9rem;
 }
@@ -1501,6 +1505,7 @@ textarea {
     padding: 58px 0;
   }
 
+  .quiz-actions,
   .hero-actions,
   .inline-actions,
   .offer-footer {
@@ -1510,6 +1515,12 @@ textarea {
 
   .btn {
     width: 100%;
+  }
+
+  .diagnostic-layout > div,
+  .question-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .form-grid,
