@@ -1,5 +1,5 @@
 ---
-import type { LandingCopy } from "@data/site";
+import { formPrivacyLink, type LandingCopy } from "@data/site";
 
 type Props = {
   form: LandingCopy["form"];
@@ -20,6 +20,9 @@ const { form } = Astro.props;
   data-label-need={form.need}
   data-label-candidates={form.candidates}
   data-label-message={form.message}
+  data-label-funding={form.fundingMail.label}
+  data-funding-yes={form.fundingMail.yes}
+  data-funding-no={form.fundingMail.no}
 >
   <div class="form-grid">
     <div class="field">
@@ -63,7 +66,7 @@ const { form } = Astro.props;
   </div>
   <label class="checkbox">
     <input type="checkbox" name="contactConsent" required />
-    <span>{form.consent} <a href="/et/privaatsus/">Privaatsus</a></span>
+    <span>{form.consent} <a {...formPrivacyLink}>{form.privacyLabel}</a></span>
   </label>
   <label class="checkbox">
     <input type="checkbox" name="fundingUpdates" />
@@ -89,7 +92,7 @@ const { form } = Astro.props;
         `${labels.labelEmail}: ${data.get("email")}`,
         `${labels.labelNeed}: ${data.get("need")}`,
         `${labels.labelCandidates}: ${data.get("candidates")}`,
-        `Soovin toetuste ja rahastusvõimaluste teateid: ${data.get("fundingUpdates") === "on" ? "jah" : "ei"}`,
+        `${labels.labelFunding}: ${data.get("fundingUpdates") === "on" ? labels.fundingYes : labels.fundingNo}`,
         "",
         `${labels.labelMessage}:`,
         `${data.get("message")}`
