@@ -6,6 +6,8 @@ import FormatCards from "@components/FormatCards.astro";
 import Header from "@components/Header.astro";
 import Hero from "@components/Hero.astro";
 import LeadForm from "@components/LeadForm.astro";
+import ProcessAudit from "@components/ProcessAudit.astro";
+import { auditPaths, processAudit } from "@data/processAudit";
 import ProcessMap from "@components/ProcessMap.astro";
 import ScopeCards from "@components/ScopeCards.astro";
 import SectionHead from "@components/SectionHead.astro";
@@ -22,15 +24,21 @@ type Props = {
 const { lang, path } = Astro.props;
 const page = copy[lang];
 const canonicalPath = path ?? page.meta.path;
+const review = canonicalPath === auditPaths[lang] ? processAudit(lang) : null;
+const meta = review ?? page.meta;
+const topics = review ? [] : page.formats.cards.filter(card => card.href?.startsWith("#contact-"));
+if (topics.some(card => !page.form.needs.includes(card.title))) {
+  throw new Error("Offer does not match the enquiry form");
+}
+const nav = review ? page.nav.filter(([href]) => href !== "/et/elluviimine/") : page.nav;
+const guidesLabel = review && lang !== "et" ? (lang === "en" ? "Guides in Estonian" : "Статьи на эстонском") : undefined;
 const site = Astro.site ?? "https://02signal.ai";
 const pageUrl = new URL(canonicalPath, site).toString();
 const analyticsEvent = path
   ? {
       name: "service_page_view",
       params: {
-        service_name: canonicalPath.includes("process-audit") || canonicalPath.includes("protsessiaudit") || canonicalPath.includes("audit-processov")
-          ? "ai_stardiplaan"
-          : "landing_service",
+        service_name: review ? "ai_stardiplaan" : "landing_service",
         service_title: page.hero.eyebrow,
         page_type: "landing"
       }
@@ -40,14 +48,15 @@ const schema = [
   {
     "@type": "Service",
     "@id": `${pageUrl}#service`,
-    name: page.hero.title,
-    serviceType:
-      lang === "et"
+    name: review?.plan.title ?? page.hero.title,
+    serviceType: review?.service ??
+      (lang === "et"
         ? "AI automatiseerimine, AI kiirkontroll ja AI abivahendi ehitus"
         : lang === "en"
           ? "Practical AI automation, quick check, start plan, and small AI assistant build"
-          : "Практичная AI-автоматизация, проверка готовности, стартовый план и небольшой AI-помощник",
-    description: page.meta.description,
+          : "Практичная AI-автоматизация, проверка готовности, стартовый план и небольшой AI-помощник"),
+    description: meta.description,
+    ...(review ? { url: pageUrl } : {}),
     provider: {
       "@id": new URL("/#organization", site).toString()
     },
@@ -61,8 +70,8 @@ const schema = [
             ? "SME owners and leaders"
             : "Руководители малого и среднего бизнеса"
     },
-    offers:
-      lang === "et"
+    offers: review?.offer ??
+      (lang === "et"
         ? {
             "@type": "AggregateOffer",
             priceCurrency: "EUR",
@@ -71,7 +80,7 @@ const schema = [
             offerCount: 4,
             availability: "https://schema.org/InStock"
           }
-        : undefined
+        : undefined)
   },
   {
     "@type": "BreadcrumbList",
@@ -82,7 +91,8 @@ const schema = [
         position: 1,
         name: "02Signal",
         item: new URL(`/${lang}/`, site).toString()
-      }
+      },
+      ...(review ? [{ "@type": "ListItem", position: 2, name: review.plan.title, item: pageUrl }] : [])
     ]
   }
 ];
@@ -101,7 +111,7 @@ const decisionCards =
           title: "Võta 90-min AI alguse nõu",
           text: "Vaatame 2-3 ajaröövlit läbi ja ütleme, millest alustada või mida praegu mitte puutuda.",
           cta: "Räägime üle",
-          href: "#contact"
+          href: "#contact-advice"
         },
         {
           label: "Üks korduv töö on juba selge",
@@ -137,9 +147,11 @@ const phoneLabel =
       : "Позвонить +372 5818 0435";
 ---
 
-<BaseLayout lang={lang} title={page.meta.title} description={page.meta.description} path={canonicalPath} schema={schema} analyticsEvent={analyticsEvent}>
-  <Header lang={lang} nav={page.nav} />
+<BaseLayout lang={lang} title={meta.title} description={meta.description} path={canonicalPath} schema={schema} analyticsEvent={analyticsEvent}>
+  <Header lang={lang} nav={nav} paths={review ? auditPaths : undefined} />
   <main id="top">
+    {review ? <ProcessAudit lang={lang} review={review} /> : (
+    <>
     <Hero hero={page.hero} />
 
     {
@@ -238,24 +250,65 @@ const phoneLabel =
       </div>
     </section>
 
+    </>
+    )}
     <section id="contact" class="navy-band">
+      {topics.map(card => <span class="offer-anchor" id={card.href?.slice(1)} data-offer={card.title} aria-hidden="true"></span>)}
       <div class="section-inner contact-grid">
         <div class="section-head">
-          <span class="section-kicker">{page.contact.kicker}</span>
-          <h2>{page.contact.title}</h2>
-          <p>{page.contact.lead}</p>
+          <span class="section-kicker" data-topic>{page.contact.kicker}</span>
+          <h2>{review?.contact ?? page.contact.title}</h2>
+          <p>{review?.guidance ?? page.contact.lead}</p>
           <div class="inline-actions">
-            <a class="btn btn-primary" href={`mailto:info@02signal.ai?subject=${encodeURIComponent(page.form.mailSubject)}`}>
+            <a class="btn btn-primary" data-topic-email href={`mailto:info@02signal.ai?subject=${encodeURIComponent(review?.ask ?? page.form.mailSubject)}`}>
               {page.contact.emailCta}
             </a>
             <a class="btn btn-secondary" href="tel:+37258180435">{phoneLabel}</a>
           </div>
         </div>
         <div class="contact-panel">
-          <LeadForm form={page.form} />
+          <LeadForm form={review?.form ?? page.form} privacyLabel={review?.privacy} />
         </div>
       </div>
     </section>
   </main>
-  <Footer />
+  <Footer privacyLabel={review?.privacy} guidesLabel={guidesLabel} />
 </BaseLayout>
+
+<style>
+  .offer-anchor { display: block; scroll-margin-top: 6rem; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact [data-lead-form]");
+  const choice = form?.querySelector<HTMLSelectElement>('[name="need"]');
+  const label = document.querySelector<HTMLElement>("#contact [data-topic]");
+  const email = document.querySelector<HTMLAnchorElement>("#contact [data-topic-email]");
+  if (form && choice && label && email) {
+    const initial = choice.options[0].value;
+    const kicker = label.textContent;
+    const subject = form.dataset.mailSubject ?? "02Signal";
+    const originalEmail = email.href;
+    const topics = new Map(Array.from(document.querySelectorAll<HTMLElement>("#contact [data-offer]"),
+      node => ["#" + node.id, node.dataset.offer!]));
+    // An explicit choice belongs to the customer, even when they revisit another price link.
+    let edited = choice.value !== initial;
+    const sync = () => {
+      const offer = topics.get(location.hash);
+      if (!edited && offer && choice.value !== offer) {
+        choice.value = offer;
+        // A previous draft no longer describes the selected service.
+        form.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const selected = edited || topics.size > 0 && choice.value !== initial;
+      label.textContent = selected ? choice.value : kicker;
+      const title = selected ? subject + " · " + choice.value : subject;
+      form.dataset.mailSubject = title;
+      email.href = selected ? `mailto:info@02signal.ai?subject=${encodeURIComponent(title)}` : originalEmail;
+    };
+    choice.addEventListener("change", () => { edited = true; sync(); });
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("pageshow", sync);
+    sync();
+  }
+</script>
